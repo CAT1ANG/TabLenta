@@ -138,8 +138,8 @@
         <label for="holdTime">Время удержания</label>
         <output for="holdTime" id="duration"></output>
       </div>
-      <input id="holdTime" type="range" min="300" max="3000" step="100" value="1000">
-      <div class="settingLine ticks" aria-hidden="true"><span>0,3 с</span><span>3 с</span></div>
+      <input id="holdTime" type="range" min="1000" max="3000" step="100" value="1500">
+      <div class="settingLine ticks" aria-hidden="true"><span>1 с</span><span>3 с</span></div>
     </div>
     <label class="settingLine snowSetting"><span>Автоархив после 90% просмотра</span>
       <input type="checkbox" role="switch" id="autoArchive">
@@ -157,6 +157,8 @@
       <input type="checkbox" role="switch" id="snowToggle">
     </label>
       <label class="settingLine" id="densityLine">Снегопад<select id="density"><option value="40">Лёгкий</option><option value="100">Обычный</option><option value="180">Густой</option></select></label>
+      <div class="actions"><button id="resetBadge">Вернуть плашку в правый нижний угол</button></div>
+      <p class="hint">На странице видео перетащите плашку TabLenta мышью. Её положение общее для всех площадок.</p>
     </div>
     <div id="backup" hidden>
       <h3>Резервная копия</h3>

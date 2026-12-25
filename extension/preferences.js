@@ -1,13 +1,15 @@
 "use strict";
 const Preferences = (() => {
-  const defaults = Object.freeze({gesture:"hold", holdMs:1000, snowEnabled:true, density:100, theme:"night", accent:"blue", autoArchive:false});
+  const defaults = Object.freeze({gesture:"hold", holdMs:1500, badgePosition:null, snowEnabled:true, density:100, theme:"night", accent:"blue", autoArchive:false});
   const subscribers = new Set();
   let prefs = {...defaults};
   let loaded = false;
   function update(values) {
+    const pos = values.badgePosition;
     prefs = {
+      badgePosition:pos && [pos.x,pos.y].every(n=>Number.isFinite(n) && n>=0 && n<=1) ? {x:pos.x,y:pos.y} : null,
       gesture:values.gesture === "middle" ? "middle" : "hold",
-      holdMs:Number.isFinite(values.holdMs) ? Math.max(300,Math.min(3000,Math.round(values.holdMs/100)*100)) : defaults.holdMs,
+      holdMs:Number.isFinite(values.holdMs) ? Math.max(1000,Math.min(3000,Math.round(values.holdMs/100)*100)) : defaults.holdMs,
       snowEnabled:values.snowEnabled !== false,
       density:[40,100,180].includes(values.density) ? values.density : 100,
       theme:["night","light","black"].includes(values.theme) ? values.theme : "night",

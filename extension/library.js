@@ -52,7 +52,11 @@ const Library = (() => {
         ![40,100,180].includes(data.density) || !["night","light","black"].includes(data.theme) ||
         !["blue","mint","violet","amber"].includes(data.accent) || typeof data.autoArchive!=="boolean") invalid();
     const {gesture,holdMs,snowEnabled,density,theme,accent,autoArchive} = data;
-    return {gesture,holdMs,snowEnabled,density,theme,accent,autoArchive};
+    const pos = data.badgePosition;
+    if (pos != null && ![pos.x,pos.y].every(n=>Number.isFinite(n) && n>=0 && n<=1)) invalid();
+    // Backups from 2.0 can have a shorter delay and no saved position.
+    return {gesture,holdMs:Math.max(1000,holdMs),badgePosition:pos ? {x:pos.x,y:pos.y} : null,
+      snowEnabled,density,theme,accent,autoArchive};
   }
   function validate(data) {
     if (data?.format!=="TabLenta" || data.version!==1 || !Array.isArray(data.items) ||

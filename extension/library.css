@@ -83,6 +83,7 @@ dialog h3{font-size:16px;margin:18px 0 10px}
 [data-theme=light] #settingsError,[data-theme=light] #folderError{color:#a22b34}
 .settingsEnd{margin-top:22px}
 .actions{margin:14px 0}
+#resetBadge:disabled{opacity:.55;cursor:default}
 .actions button,.solid{padding:11px 14px;border-radius:11px;font-size:14px;font-weight:600}
 .actions button:not(.solid){color:var(--highlight);background:var(--wash);flex:1}
 #confirmImport{font-size:14px}

@@ -175,6 +175,20 @@ async function handle(msg, sender, receivedAt) {
   const source = Video.platform(sender.url);
   if (!grid && !source) return;
   if (grid && ["folder","edit","move","restoreBackup"].includes(msg.type)) return manage(msg);
+  if (grid && msg.type==="openHome" && Object.hasOwn(Video.sites,msg.key)) {
+    const url = Video.sites[msg.key].home;
+    // Only reuse exact home pages. Never navigate away from a video or a search.
+    const matches = (await chrome.tabs.query({url,windowType:"normal"}))
+      .filter(t=>!t.incognito && (t.pendingUrl || t.url)===url);
+    const home = matches.find(t=>t.windowId===tab.windowId) || matches[0];
+    if (!home) {
+      await chrome.tabs.create({url,windowId:tab.windowId,active:true});
+    } else {
+      await chrome.tabs.update(home.id,{active:true});
+      if (home.windowId!==tab.windowId) await chrome.windows.update(home.windowId,{focused:true});
+    }
+    return {ok:true};
+  }
   if (msg.type === "countTabs" && grid) {
     const videos = await videoTabs(tab);
     return {total:videos.length, pinned:videos.filter(({tab}) => tab.pinned).length};

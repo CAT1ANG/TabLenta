@@ -23,6 +23,7 @@
     $("#density").value=prefs.density;
     $("#densityLine").hidden=!prefs.snowEnabled;
     $("#autoArchive").checked=prefs.autoArchive;
+    $("#resetBadge").disabled = !prefs.badgePosition;
     for (const btn of modal.querySelectorAll("[data-color]")) btn.setAttribute("aria-pressed",btn.dataset.color===prefs.accent);
     range.value = prefs.holdMs;
     range.disabled = middle;
@@ -54,6 +55,7 @@
     }
     error.hidden=true;
   };
+  $("#resetBadge").onclick=()=>persist({badgePosition:null});
   $("#theme").onchange=e=>persist({theme:e.target.value});
   $("#density").onchange=e=>persist({density:Number(e.target.value)});
   $("#autoArchive").onchange=e=>persist({autoArchive:e.target.checked});

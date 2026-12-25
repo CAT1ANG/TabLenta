@@ -48,6 +48,12 @@ function homes() {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.title = "Открыть главную страницу " + site.name;
+    link.onclick = async e => {
+      if (e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      const result = await message({type:"openHome",key}).catch(()=>null);
+      if (!result?.ok) notice("Не удалось открыть " + site.name);
+    };
     link.dataset.site = key;
     link.textContent = site.name;
     links.push(link);

@@ -213,6 +213,71 @@
     if (text) el.textContent = text;
     return el;
   };
+  let badgePosition = null, drag = null;
+  const clamp = (value,max) => Math.min(max,Math.max(0,value));
+  // Store fractions of the available travel, so both edges survive a resize.
+  function placeBadge(pointer) {
+    if (!toggle?.isConnected || toggle.hidden || document.fullscreenElement) return;
+    const width = document.documentElement.clientWidth, height = innerHeight;
+    const w = toggle.offsetWidth, h = toggle.offsetHeight, gap = 10;
+    const dx = Math.max(0,width-w-2*gap), dy = Math.max(0,height-h-2*gap);
+    if (pointer) {
+      drag.position = {
+        x:clamp(pointer.clientX-drag.offsetX-gap,dx)/(dx||1),
+        y:clamp(pointer.clientY-drag.offsetY-gap,dy)/(dy||1)
+      };
+    }
+    const pos = drag?.position || badgePosition;
+    const x = gap + (pos ? Math.round(pos.x*dx) : Math.max(0,dx-10));
+    const y = gap + (pos ? Math.round(pos.y*dy) : Math.max(0,dy-12));
+    toggle.style.left = x+"px";
+    toggle.style.top = y+"px";
+    if (panel.hidden) return;
+    const above = y-2*gap, below = height-y-h-2*gap;
+    const pw = panel.offsetWidth;
+    panel.style.left = gap+clamp(x+(w-pw)/2-gap,Math.max(0,width-pw-2*gap))+"px";
+    panel.style.maxHeight = Math.max(0,above,below)+"px";
+    panel.style.top = above>=below ? "auto" : y+h+gap+"px";
+    panel.style.bottom = above>=below ? height-y+gap+"px" : "auto";
+  }
+  Preferences.subscribe(prefs => {
+    badgePosition = prefs.badgePosition;
+    placeBadge();
+  });
+  window.addEventListener("resize",()=>placeBadge());
+  function enableDrag(button) {
+    let moved = false;
+    button.onpointerdown = e => {
+      if (!e.isPrimary || e.button!==0 || drag) return;
+      moved = false;
+      const box = button.getBoundingClientRect();
+      button.setPointerCapture(e.pointerId);
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,offsetX:e.clientX-box.left,offsetY:e.clientY-box.top};
+    };
+    button.onpointermove = e => {
+      if (drag?.id!==e.pointerId) return;
+      if (!moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5) return;
+      moved = true;
+      button.classList.add("moving");
+      placeBadge(e);
+    };
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = e => {
+      if (drag?.id!==e.pointerId) return;
+      const position = drag.position;
+      drag = null;
+      button.classList.remove("moving");
+      if (position && e.type==="pointerup") {
+        badgePosition = position;
+        Preferences.save({badgePosition}).catch(()=>notice("Положение не сохранено","Открыть очередь",()=>expand(true)));
+      }
+      placeBadge();
+    };
+    button.onclick = e => {
+      if (moved && e.detail) { e.preventDefault(); return; }
+      expand(panel.hidden);
+    };
+  }
+
   function ui() {
     if (host?.isConnected) return;
     host = make("div");
@@ -224,8 +289,8 @@
     popup.setAttribute("role","status");
     toggle = make("button","toggle");
     toggle.hidden = true;
-    toggle.title = "Показать или скрыть очередь";
-    toggle.onclick = () => expand(panel.hidden);
+    toggle.title = "Нажмите, чтобы открыть или скрыть очередь. Перетащите, чтобы переместить.";
+    enableDrag(toggle);
     panel = make("aside","panel");
     panel.hidden = true;
     panel.setAttribute("aria-label","Очередь видео");
@@ -265,7 +330,7 @@
     if (!owner) { panel.hidden = true; return; }
     const activeItems = items.filter(i=>!i.archived);
     toggle.textContent = "TabLenta · " + activeItems.length;
-    if (panel.hidden) return;
+    if (panel.hidden) { placeBadge(); return; }
     const offset = panel.querySelector(".rows")?.scrollTop || 0;
     const header = make("div","header");
     const home = make("button","home","← Вся очередь");
@@ -309,6 +374,7 @@
       rows.append(row);
     }
     panel.replaceChildren(header,rows);
+    placeBadge();
     rows.scrollTop = offset;
   }
 
@@ -352,6 +418,7 @@
     } else {
       host.style.removeProperty("display");
       raise();
+      placeBadge();
     }
   });
   window.addEventListener("pageshow",refresh);
@@ -378,10 +445,11 @@
     .panel,.popup,.toggle{position:fixed;background:#0f172a;border:1px solid #93c5fd42;border-radius:16px;box-shadow:0 6px 32px #0005}
     .popup{bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:22px;padding:14px 18px;white-space:nowrap;z-index:1}
     .action,.active small{color:#7dd3fc;font-weight:600}
-    .toggle{right:20px;bottom:22px;padding:10px 17px;border-radius:30px;font-weight:600}
+    .toggle.moving{cursor:grabbing;background:#213452;border-color:#38bdf8}
+    .toggle{user-select:none;touch-action:none;cursor:grab;white-space:nowrap;max-width:calc(100vw - 20px);overflow:hidden;padding:10px 17px;border-radius:30px;font-weight:600}
     .toggle:before{content:"";display:inline-block;vertical-align:-1px;width:15px;height:12px;border-radius:3px;margin:0 10px 0 3px;background:linear-gradient(135deg,#93c5fd,#2563eb);box-shadow:-2px -2px 0 #0f172a,-4px -4px 0 #38bdf8}
     .toggle:hover,.close:hover{background:#213452}
-    .panel{bottom:76px;right:20px;width:min(402px,calc(100vw - 40px));padding:6px;overflow:hidden}
+    .panel{display:flex;flex-direction:column;width:min(402px,calc(100vw - 40px));padding:6px;overflow:auto;overscroll-behavior:contain}
     .header,.row,.play{display:flex;align-items:center}
     .header{justify-content:space-between;padding:6px 6px 10px 10px}
     .home{font-size:16px;font-weight:600}
