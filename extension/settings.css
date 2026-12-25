@@ -1,0 +1,47 @@
+#settingsButton,#dismiss{width:46px;height:46px;flex:none;color:#bfd4f4;background:#15233c;border:1px solid #93c5fd30;border-radius:13px}
+#settingsButton:hover,#dismiss:hover{color:#fff;background:#253c60}
+#settingsButton svg{width:23px;height:23px}
+#emptyHint{max-width:440px;margin:12px auto 0;text-wrap:balance}
+#settings{margin:auto;box-sizing:border-box;width:min(462px,94vw);max-width:94vw;max-height:92vh;padding:26px 28px 24px;border:1px solid #93c5fd38;border-radius:24px;background:linear-gradient(150deg,#172946 0%,#101c32 54%);color:#f1f5f9;box-shadow:0 28px 90px #010614b3}
+#settings::backdrop{background:rgb(2 8 23 / 62%);backdrop-filter:blur(4px)}
+#settings h2{font-size:24px}
+.settingsTop,.settingLine,.gestures,.gestures label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dismiss{width:34px;height:34px;border-color:transparent;border-radius:50%;color:#abc0df}
+#settings fieldset{border:0;margin:24px 0 0;padding:0;min-width:0}
+#settings legend,#timing label,.snowSetting{font-size:16px;font-weight:600;padding:0}
+.gestures{margin:13px 0 10px;gap:9px}
+.gestures label{justify-content:center;position:relative;height:54px;background:#0c172d;border:1px solid #354967;border-radius:13px;font-weight:600;cursor:pointer;font-size:14px;flex:1;color:#b7c9e4}
+.gestures input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.gestures label:hover{border-color:#639de4}
+.gestures label:has(input:checked){border-color:#408dfa;background:#1c3a69;color:#e5f3ff}
+.gestures label:has(input:checked) svg{color:#7dd3fc}
+.gestures label:has(input:focus-visible),#settings input:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+.gestures svg{width:23px;height:23px}
+#gestureHint,#settingsError{color:#a9bddb;font-size:14px;line-height:1.5;margin:0}
+#settingsError{color:#ffadaf;margin-bottom:12px}
+#timing{margin:21px 0 0}
+#duration{color:#9bdbff;font-weight:650;font-size:15px;font-variant-numeric:tabular-nums;background:#203c63;border-radius:9px;min-width:57px;text-align:center;padding:4px 8px}
+#holdTime{width:100%;margin:10px 0 0;height:24px;cursor:pointer;appearance:none;display:block}
+#holdTime::-webkit-slider-runnable-track{height:5px;border-radius:20px;background:linear-gradient(90deg,#2563eb,#38bdf8 var(--progress),#344a6a var(--progress))}
+#holdTime::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;margin-top:-6px;background:#e0f2fe;border:3px solid #38bdf8;box-shadow:0 2px 9px #02061788}
+.ticks{color:#97b0d4;font-size:13px}
+#settings .snowSetting{cursor:pointer;padding:20px 0;margin:21px 0;border-block:1px solid #93c5fd24}
+.snowSetting svg{color:#7dd3fc;width:21px;height:21px}
+.snowSetting span{margin-right:auto}
+#snowToggle{cursor:pointer;appearance:none;margin:0;background:#445875;width:46px;height:26px;border-radius:20px;padding:4px;transition:background .16s}
+#snowToggle:checked{background:#2563eb}
+#snowToggle:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;transition:transform .16s}
+#snowToggle:checked:before{transform:translateX(20px)}
+.settingsEnd button{font-size:15px;font-weight:600;height:41px;border-radius:12px}
+#restoreDefaults{color:#acc8ec}
+#restoreDefaults:hover{color:#fff}
+#done{background:#2563eb;padding:0 26px}
+#done:hover{background:#347bff}
+@media(max-width:1270px){#homes{order:2;flex-basis:100%}}
+@media(max-width:890px){#settingsButton{margin-left:auto}#controls{order:1;flex-basis:100%}#homes{order:2}}
+@media(max-width:460px){
+  #settings{padding:20px}
+  .gestures label{font-size:13px;height:66px;flex-direction:column;gap:5px}
+  #settings .snowSetting{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#snowToggle:before{transition:none}}

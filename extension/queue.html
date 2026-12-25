@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TabLenta</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="queue.css">
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="video.js"></script>
+  <link rel="stylesheet" href="library.css">
+  <script defer src="library.js"></script>
+  <script defer src="preferences.js"></script>
+  <script defer src="queue.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="organize.js"></script>
+  <script defer src="snow.js"></script>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true" hidden></canvas>
+  <main>
+    <header>
+      <div class="brand"><img src="icons/128.png" alt="" width="48" height="48"><span>Tab<span>Lenta</span></span></div>
+      <nav id="homes" aria-label="Главные страницы видеосервисов"></nav>
+      <div id="controls">
+        <label id="find" hidden>
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></svg>
+          <input type="search" aria-label="Поиск по названию или каналу" placeholder="Найти видео или канал" maxlength="128" autocomplete="off">
+        </label>
+        <button id="collect" title="Выбрать вкладки с видео из всех окон профиля, сохранить и закрыть их">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M7 6H5L2 15v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4l-3-9h-2M2 15h5l2 3h6l2-3h5"/></svg>
+        <span>Собрать открытые видео<small>выбрать вкладки для закрытия</small></span>
+        </button>
+      </div>
+      <button id="settingsButton" aria-label="Настройки" title="Настройки" aria-haspopup="dialog" aria-controls="settings" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.4 4.5.6-2h4l.6 2 1.8.9 2.1-.8 2.1 3.5-1.5 1.6.2 2.1 1.9 1.2-1.2 3.9-2.3-.1-1.4 1.5.1 2.1-3.7 1.2-1.4-1.8-2-.3-1.6 1.4-3.3-2.3.8-2-1-1.9-2-.8.2-4 2.1-.4L5.7 8l-.5-2.1 3-2.2z"/><circle cx="11.9" cy="12" r="3.3"/></svg>
+      </button>
+    </header>
+    <div id="libraryBar" hidden>
+      <h1><button id="queueTab" aria-pressed="true">Моя очередь <span id="count"></span></button></h1>
+      <button id="archiveTab" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v11h16V9M3 4h18v5H3zM10 13h4"/></svg>Архив <span id="archivedCount"></span></button>
+      <div class="spacer"></div>
+      <button id="random" title="Открыть случайное видео из показанных"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 3-2h3m-3-3 3 3-3 3"/></svg>Случайное видео</button>
+      <button id="stats" title="Статистика"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V8"/></svg>Статистика</button>
+    </div>
+    <div id="toolbar" hidden>
+      <div class="filters" role="group" aria-label="Показать видео"><button data-filter="all" aria-pressed="true">Все</button><button data-filter="new" aria-pressed="false">Новые</button><button data-filter="opened" aria-pressed="false">Открытые</button></div>
+      <div class="folderGroup"><select id="collection" aria-label="Коллекция"></select>
+        <button id="folders" aria-label="Управление коллекциями" title="Создать или изменить коллекцию"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM9 13h6m-3-3v6"/></svg></button>
+      </div>
+      <select id="platform" aria-label="Фильтр по площадке" title="Показать видео с одной площадки">
+        <option value="all">Все площадки</option>
+      </select>
+      <select id="budget" aria-label="Сколько есть времени" title="Сколько осталось смотреть. Видео без длительности не учитываются">
+        <option value="0">Любая длина</option><option value="5">До 5 минут</option>
+        <option value="10">До 10 минут</option><option value="15">До 15 минут</option>
+        <option value="30">До 30 минут</option><option value="60">До часа</option>
+        <option value="120">До 2 часов</option>
+      </select>
+      <select id="order" aria-label="Сортировка" title="Чтобы изменить порядок, перетащите ролик на другую карточку">
+        <option value="newest">Сначала новые</option>
+        <option value="oldest">Сначала старые</option>
+        <option value="manual">Свой порядок</option>
+      </select>
+      <div class="layout">
+          <button id="grid" title="Плитка" aria-label="Плитка" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+          <button id="list" title="Список" aria-label="Список" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>
+          </button>
+        </div>
+      </div>
+
+    <div id="filterNote" hidden><span></span><button id="clear">Сбросить фильтры</button></div>
+    <section id="empty" hidden>
+      <img class="art" src="icons/128.png" alt="">
+      <h2>Очередь пока пуста</h2>
+      <p id="emptyHint"></p>
+      <nav id="starting" aria-label="Выбрать видеосервис"></nav>
+    </section>
+    <section id="nothing" hidden><h2>Ничего не найдено</h2><button id="reset">Показать все видео</button></section>
+    <div id="videos"></div>
+    <template id="card">
+      <article>
+        <button class="play">
+          <span class="picture">
+            <img loading="lazy" alt="" referrerpolicy="no-referrer">
+            <span class="service"></span>
+            <span class="pinMark" hidden><svg viewBox="0 0 24 24"><path d="M8 3h8m-7 0v8l-3 4h12l-3-4V3m-3 12v6"/></svg>Далее</span>
+            <span class="progress" hidden><i></i></span>
+            <span class="duration" hidden></span>
+            <span class="symbol"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L22 11Q24 12 22 13L8 21Q6 22 6 20Z"/></svg></span>
+          </span>
+          <span class="info">
+            <b dir="auto"></b>
+            <span class="tag" hidden></span>
+            <span class="meta"><span class="channel" dir="auto"></span><span class="opened" hidden>Открыто</span><time hidden></time></span>
+          </span>
+        </button>
+        <button class="more" aria-label="Действия" title="Закрепить, добавить в коллекцию или переместить в архив"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+        <button class="remove" title="Убрать из очереди"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </article>
+    </template>
+  </main>
+  <footer><a href="privacy.html" target="_blank" rel="noopener">Конфиденциальность</a></footer>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="settingsTop">
+      <h2 id="settingsTitle">Настройки</h2>
+      <button id="dismiss" aria-label="Закрыть настройки" title="Закрыть" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="switcher">
+      <button data-pane="general" aria-pressed="true">Основные</button>
+      <button data-pane="design" aria-pressed="false">Оформление</button>
+      <button data-pane="backup" aria-pressed="false">Данные</button>
+    </div>
+    <div id="general">
+    <fieldset>
+      <legend>Как добавлять видео</legend>
+      <div class="gestures">
+        <label>
+          <input type="radio" name="gesture" value="hold">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 11h14M12 2v9"/><path d="M11 3a6 6 0 0 0-5 6v1h5z" fill="currentColor" stroke="none"/></svg>
+          Удержание ЛКМ
+        </label>
+        <label>
+          <input type="radio" name="gesture" value="middle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><rect x="10.4" y="5" width="3.2" height="6.5" rx="1.6" fill="currentColor" stroke="none"/></svg>
+          Колёсико
+        </label>
+      </div>
+      <p id="gestureHint"></p>
+    </fieldset>
+    <div id="timing">
+      <div class="settingLine">
+        <label for="holdTime">Время удержания</label>
+        <output for="holdTime" id="duration"></output>
+      </div>
+      <input id="holdTime" type="range" min="300" max="3000" step="100" value="1000">
+      <div class="settingLine ticks" aria-hidden="true"><span>0,3 с</span><span>3 с</span></div>
+    </div>
+    <label class="settingLine snowSetting"><span>Автоархив после 90% просмотра</span>
+      <input type="checkbox" role="switch" id="autoArchive">
+    </label>
+    <p class="hint">Просмотренные ролики можно вернуть из архива. Перемотка не засчитывается.</p>
+    </div>
+    <div id="design" hidden>
+      <label class="settingLine">Тема<select id="theme"><option value="night">Ночная</option><option value="black">Графит</option><option value="light">Светлая</option></select></label>
+      <fieldset><legend>Акцентный цвет</legend><div class="swatches">
+        <button data-color="blue" aria-label="Синий" title="Синий"></button><button data-color="mint" aria-label="Мятный" title="Мятный"></button><button data-color="violet" aria-label="Фиолетовый" title="Фиолетовый"></button><button data-color="amber" aria-label="Янтарный" title="Янтарный"></button>
+      </div></fieldset>
+    <label class="settingLine snowSetting">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 11l4-1-1-4M20 13l-4 1 1 4M7 18l1-4-4-1M17 6l-1 4 4 1"/></svg>
+      <span>Снегопад на фоне</span>
+      <input type="checkbox" role="switch" id="snowToggle">
+    </label>
+      <label class="settingLine" id="densityLine">Снегопад<select id="density"><option value="40">Лёгкий</option><option value="100">Обычный</option><option value="180">Густой</option></select></label>
+    </div>
+    <div id="backup" hidden>
+      <h3>Резервная копия</h3>
+      <p class="hint">Файл JSON содержит очередь, архив, коллекции, прогресс и настройки. Храните его в надёжном месте.</p>
+      <div class="actions"><button id="exportData">Скачать копию</button><button id="importData">Выбрать файл</button></div>
+      <input type="file" id="backupFile" accept=".json,application/json" hidden>
+      <div id="confirmImport" hidden>
+        <p id="previewFile"></p>
+        <label><input id="replace" type="checkbox"> Заменить все данные и настройки</label>
+        <p class="hint" id="importHint"></p>
+        <button id="applyImport" class="solid">Добавить недостающие</button>
+      </div>
+    </div>
+    <p id="settingsError" role="alert" hidden></p>
+    <div class="settingLine settingsEnd">
+      <button id="restoreDefaults" title="Сбросить только настройки">По умолчанию</button>
+      <button id="done">Готово</button>
+    </div>
+  </dialog>
+  <dialog id="collectDialog" aria-labelledby="collectTitle">
+    <h2 id="collectTitle">Собрать видео</h2>
+    <p class="hint" id="scope"></p>
+    <label id="pinnedLine"><input type="checkbox" id="includePinned"><span></span></label>
+    <label id="playingLine"><input type="checkbox" id="includePlaying"><span></span></label>
+    <p class="hint">После сохранения видео выбранные вкладки закроются. Несохранённый текст и история переходов могут пропасть.</p>
+    <div class="actions"><button id="cancelCollect" autofocus>Отмена</button><button id="acceptCollect" class="solid"></button></div>
+  </dialog>
+  <dialog id="actions" aria-labelledby="videoName">
+    <div class="settingsTop"><h2 id="videoName"></h2><button class="close" aria-label="Закрыть">×</button></div>
+    <button id="pin" class="wide"></button>
+    <button id="restart" class="wide">Смотреть сначала</button>
+    <button id="mark" class="wide"></button>
+    <button id="archive" class="wide"></button>
+    <label for="assign">Коллекция</label>
+    <div class="folderGroup"><select id="assign"></select><button id="newFolder" aria-label="Новая коллекция" title="Новая коллекция">+</button></div>
+    <p class="hint" id="dragHint">Перетаскивайте карточки мышью или нажимайте Alt + ↑ / ↓ на выбранном видео.</p>
+  </dialog>
+  <dialog id="folderDialog" aria-labelledby="folderTitle">
+    <div class="settingsTop"><h2 id="folderTitle">Коллекции</h2><button class="close" aria-label="Закрыть">×</button></div>
+    <form id="folderForm"><label for="folderName">Название коллекции</label>
+      <div class="actions"><input id="folderName" maxlength="48" required autocomplete="off" placeholder="Например, На вечер"><button class="solid" id="saveFolder">Создать</button></div>
+    </form>
+    <p id="folderError" role="alert"></p>
+    <div id="folderList"></div>
+  </dialog>
+  <dialog id="report" aria-labelledby="reportTitle">
+    <div class="settingsTop"><h2 id="reportTitle">Статистика</h2><button class="close" aria-label="Закрыть">×</button></div>
+    <div id="numbers"></div><div id="bySite"></div><p id="statNote" class="hint"></p>
+  </dialog>
+  <div id="toast" role="status" hidden><span></span><button>Отменить</button></div>
+</body>
+</html>
